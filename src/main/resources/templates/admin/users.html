@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('User Account Management', 'admin-users', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Create Institutional User Account</span>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/users}" method="post" th:object="${createUserRequest}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" th:field="*{username}" class="form-control" required placeholder="e.g. jsmith">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" required placeholder="jsmith@examsphere.edu">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" required placeholder="Dr. Jane Smith">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Initial Password</label>
+                        <input type="password" th:field="*{password}" class="form-control" minlength="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select th:field="*{role}" class="form-control" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Employee / Roll Code</label>
+                        <input type="text" th:field="*{institutionalCode}" class="form-control" placeholder="Auto-generated if blank">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Designation (Faculty/Admin)</label>
+                        <input type="text" th:field="*{designation}" class="form-control" placeholder="Assistant Professor">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Admission Year (Students)</label>
+                        <input type="number" th:field="*{admissionYear}" class="form-control" placeholder="2026">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Provision Account</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Bulk CSV Registration (Students &amp; Faculty)</span>
+        </div>
+        <div class="card-body">
+            <p style="color:var(--text-secondary);margin-bottom:12px;">
+                CSV format: <span class="mono">username,email,fullName,password,institutionalCode,designationOrAdmissionYear</span>
+            </p>
+            <form th:action="@{/admin/users/bulk-import}" method="post" enctype="multipart/form-data" class="flex-row">
+                <select name="role" class="form-control" style="width:180px;">
+                    <option value="STUDENT">Student</option>
+                    <option value="FACULTY">Faculty</option>
+                </select>
+                <input type="file" name="file" accept=".csv" class="form-control" style="width:300px;" required>
+                <button type="submit" class="btn btn-secondary">Import CSV</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Registered Accounts</span>
+            <div class="flex-row">
+                <a th:href="@{/admin/users}" class="btn btn-secondary btn-sm">All</a>
+                <a th:each="r : ${roles}" th:href="@{/admin/users(role=${r})}"
+                   class="btn btn-secondary btn-sm" th:text="${r.displayName}">Role</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(usersPage.content)}">
+                    <td colspan="7" class="empty-state">No user accounts found.</td>
+                </tr>
+                <tr th:each="u : ${usersPage.content}">
+                    <td class="mono" th:text="${u.institutionalCode}">CODE</td>
+                    <td class="mono" th:text="${u.username}">username</td>
+                    <td th:text="${u.fullName}">Full Name</td>
+                    <td th:text="${u.email}">email</td>
+                    <td><span class="badge badge-primary" th:text="${u.role.displayName}">Role</span></td>
+                    <td>
+                        <span th:if="${u.status.name() == 'ACTIVE'}" class="badge badge-success">ACTIVE</span>
+                        <span th:if="${u.status.name() == 'INACTIVE'}" class="badge badge-neutral">INACTIVE</span>
+                        <span th:if="${u.status.name() == 'LOCKED'}" class="badge badge-danger">LOCKED</span>
+                    </td>
+                    <td>
+                        <div class="flex-row">
+                            <form th:if="${u.status.name() != 'ACTIVE'}" th:action="@{/admin/users/{id}/activate(id=${u.id})}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                            </form>
+                            <form th:if="${u.status.name() == 'ACTIVE'}" th:action="@{/admin/users/{id}/deactivate(id=${u.id})}" method="post">
+                                <button type="submit" class="btn btn-secondary btn-sm">Deactivate</button>
+                            </form>
+                            <form th:if="${u.status.name() != 'LOCKED'}" th:action="@{/admin/users/{id}/lock(id=${u.id})}" method="post">
+                                <button type="submit" class="btn btn-danger btn-sm">Lock</button>
+                            </form>
+                            <form th:if="${u.status.name() == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

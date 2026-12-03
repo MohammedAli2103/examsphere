@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+examsphere:
+  storage:
+    root-dir: ./target/test-uploads
+  bootstrap:
+    seed-demo-data: false

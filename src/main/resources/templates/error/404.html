@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Not Found | ExamSphere</title>
+    <link rel="stylesheet" th:href="@{/css/examsphere.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card" style="text-align:center;">
+    <span class="badge badge-warning">404 Not Found</span>
+    <h1 style="margin:12px 0 8px;">Resource Not Found</h1>
+    <p style="color:var(--text-secondary);margin-bottom:20px;"
+       th:text="${errorMessage} ?: 'The requested page or record could not be located.'"></p>
+    <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+</body>
+</html>

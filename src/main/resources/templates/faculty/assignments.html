@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('My Subjects & Students', 'faculty-assignments', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Assigned Subjects &amp; Sections</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Course &amp; Semester</th>
+                    <th>Section</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="5" class="empty-state">No subjects are currently assigned to you.</td>
+                </tr>
+                <tr th:each="a : ${assignments}">
+                    <td class="mono" th:text="${a.subject.code}">CS101</td>
+                    <td th:text="${a.subject.name}">Subject</td>
+                    <td th:text="${a.subject.semester.displayLabel}">Semester</td>
+                    <td><span class="badge badge-primary" th:text="'Section ' + ${a.section.name}">Sec A</span></td>
+                    <td>
+                        <a th:href="@{/faculty/questions(subjectId=${a.subject.id})}" class="btn btn-secondary btn-sm">Question Bank</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Enrolled Students in Assigned Subjects</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Admission Year</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(enrolledStudents)}">
+                    <td colspan="5" class="empty-state">No students enrolled in your assigned subjects yet.</td>
+                </tr>
+                <tr th:each="e : ${enrolledStudents}">
+                    <td class="mono" th:text="${e.student.rollNumber}">STU-001</td>
+                    <td th:text="${e.student.user.fullName}">Name</td>
+                    <td th:text="${e.student.user.email}">email</td>
+                    <td th:text="${e.subject.code + ' - ' + e.subject.name}">Subject</td>
+                    <td th:text="${e.student.admissionYear}">2026</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

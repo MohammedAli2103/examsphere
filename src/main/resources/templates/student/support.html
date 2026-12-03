@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Help & Support', 'student-support', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Raise a Support Request</span></div>
+        <div class="card-body">
+            <form th:action="@{/student/support}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <input name="subject" class="form-control" required placeholder="Brief summary of your issue">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-control" required>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-control" required>
+                            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" required placeholder="Include exam name, time, or details..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Support History</span></div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(tickets)}" class="empty-state">No support tickets raised yet.</div>
+            <div th:each="t : ${tickets}" style="padding:14px 0;border-bottom:1px solid var(--border-color);">
+                <div class="flex-row" style="justify-content:space-between;">
+                    <strong th:text="'#' + ${t.id} + ' — ' + ${t.subject}">Ticket</strong>
+                    <div class="flex-row">
+                        <span class="badge badge-neutral" th:text="${t.category}">CATEGORY</span>
+                        <span class="badge badge-warning" th:text="${t.priority}">MEDIUM</span>
+                        <span class="badge badge-primary" th:text="${t.status}">OPEN</span>
+                    </div>
+                </div>
+                <p style="margin:8px 0;color:var(--text-secondary);" th:text="${t.description}">Desc</p>
+                <div th:each="r : ${t.replies}" style="background:#f8fafc;padding:10px;border-radius:6px;margin-top:6px;">
+                    <strong th:text="${r.author.fullName + ' (' + r.author.role.displayName + ')'}">Staff</strong>:
+                    <span th:text="${r.message}">Reply</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

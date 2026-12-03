@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${exam.title + ' | ExamSphere Runner'}">Exam Runner</title>
+    <link rel="stylesheet" th:href="@{/css/examsphere.css}">
+    <style>
+        .runner-header { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .timer-pill { font-size: 20px; font-weight: 700; padding: 6px 14px; border-radius: 8px; background: #1e293b; color: #38bdf8; }
+        .timer-urgent { background: #991b1b; color: #fff; }
+        .runner-layout { display: grid; grid-template-columns: 1fr 290px; gap: 20px; padding: 24px; max-width: 1360px; margin: 0 auto; }
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .palette-btn { padding: 9px 0; border-radius: 6px; border: 1px solid var(--border-color); background: #fff; font-weight: 600; cursor: pointer; }
+        .palette-btn.answered { background: #d1fae5; border-color: #059669; color: #065f46; }
+        .palette-btn.review { background: #fef3c7; border-color: #d97706; color: #92400e; }
+        .palette-btn.active-question { outline: 2px solid var(--primary); }
+        .option-label { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
+        .option-label:hover { background: #f8fafc; }
+        @media (max-width: 900px) { .runner-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div id="examRunnerRoot"
+     th:data-attempt-id="${attempt.id}"
+     th:data-total-questions="${#lists.size(questions)}"
+     th:data-remaining-seconds="${remainingSeconds}"
+     th:data-heartbeat-sec="${policy.heartbeatIntervalSec}"
+     th:data-enforce-fullscreen="${policy.enforceFullscreen}"
+     th:data-track-tab-switch="${policy.trackTabSwitch}"
+     th:data-track-focus-loss="${policy.trackFocusLoss}"
+     th:data-track-copy-paste="${policy.trackCopyPaste}"
+     th:data-track-devtools="${policy.trackDevToolsSignals}">
+
+    <header class="runner-header">
+        <div>
+            <div style="font-size:17px;font-weight:700;" th:text="${exam.title}">Examination Title</div>
+            <div style="font-size:12px;color:#94a3b8;" th:text="${exam.subject.code + ' - ' + exam.subject.name}">Subject</div>
+        </div>
+        <div class="flex-row">
+            <span id="saveStatusBadge" class="badge badge-neutral">Synced</span>
+            <button th:if="${policy.enforceFullscreen}" id="enterFullscreenBtn" type="button" class="btn btn-secondary btn-sm">Fullscreen</button>
+            <div id="examTimer" class="timer-pill mono">00:00:00</div>
+        </div>
+    </header>
+
+    <div style="max-width:1360px;margin:12px auto 0;padding:0 24px;">
+        <div id="securityWarningBanner" class="alert alert-warning" style="display:none;"></div>
+        <div id="networkStatusBanner" class="alert alert-info" style="display:none;">
+            Connection interrupted. Your answers are buffered safely in your browser and will sync automatically when reconnected.
+        </div>
+    </div>
+
+    <div class="runner-layout">
+        <div>
+            <div th:each="q, iter : ${questions}"
+                 class="card question-panel"
+                 th:data-question-id="${q.questionId}"
+                 th:data-question-type="${q.questionType}"
+                 style="display:none;">
+                <div class="card-header">
+                    <span class="card-title" th:text="'Question ' + ${q.order} + ' of ' + ${#lists.size(questions)}">Question 1</span>
+                    <div class="flex-row">
+                        <span class="badge badge-neutral" th:text="${q.topic}">Topic</span>
+                        <span class="badge badge-primary" th:text="${q.allocatedMarks + ' marks'}">2 marks</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p style="font-size:16px;margin-bottom:18px;white-space:pre-line;" th:text="${q.promptText}">Prompt</p>
+
+                    <div th:if="${q.questionType != 'DESCRIPTIVE'}">
+                        <label th:each="opt : ${q.options}" class="option-label">
+                            <input class="option-input"
+                                   th:type="${q.allowMultiple ? 'checkbox' : 'radio'}"
+                                   th:name="${'q_' + q.questionId}"
+                                   th:value="${opt.id}"
+                                   th:checked="${q.savedOptionIds.contains(opt.id)}">
+                            <span th:text="${opt.optionText}">Option text</span>
+                        </label>
+                    </div>
+
+                    <div th:if="${q.questionType == 'DESCRIPTIVE'}" class="form-group">
+                        <label class="form-label">Your Response
+                            <span th:if="${q.maxWordCount != null}" th:text="'(Suggested max ' + ${q.maxWordCount} + ' words)'"></span>
+                        </label>
+                        <textarea class="form-control descriptive-input" rows="9"
+                                  th:text="${q.savedDescriptiveText}"
+                                  placeholder="Type your detailed answer here..."></textarea>
+                    </div>
+
+                    <div class="flex-row" style="justify-content:space-between;margin-top:16px;">
+                        <label><input type="checkbox" class="review-checkbox" th:checked="${q.markedForReview}"> Mark for Review</label>
+                        <button type="button" class="btn btn-secondary btn-sm save-current-btn">Save Answer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-row" style="justify-content:space-between;">
+                <button id="prevQuestionBtn" type="button" class="btn btn-secondary">Previous</button>
+                <button id="nextQuestionBtn" type="button" class="btn btn-primary">Next Question</button>
+            </div>
+        </div>
+
+        <aside>
+            <div class="card">
+                <div class="card-header"><span class="card-title">Question Palette</span></div>
+                <div class="card-body">
+                    <div class="palette-grid" style="margin-bottom:16px;">
+                        <button th:each="q, iter : ${questions}"
+                                type="button"
+                                class="palette-btn"
+                                th:classappend="${(!q.savedOptionIds.isEmpty() or (q.savedDescriptiveText != null and !q.savedDescriptiveText.isEmpty())) ? ' answered' : ''} + ${q.markedForReview ? ' review' : ''}"
+                                th:data-index="${iter.index}"
+                                th:text="${q.order}">1</button>
+                    </div>
+                    <form id="finalSubmitForm" th:action="@{/student/exams/attempt/{id}/submit(id=${attempt.id})}" method="post"
+                          onsubmit="return confirm('Submit your examination now? This action cannot be undone.');">
+                        <button type="submit" class="btn btn-success" style="width:100%;">Submit Examination</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script th:src="@{/js/exam-runner.js}"></script>
+</body>
+</html>

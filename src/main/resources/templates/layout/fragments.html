@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<aside th:fragment="sidebar(activeNav)" class="sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">ES</div>
+        <div>
+            <div class="brand-title">ExamSphere</div>
+            <div class="brand-subtitle">Institutional Portal</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-label">Administration</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link" th:classappend="${activeNav == 'admin-dashboard'} ? ' active'">Dashboard</a>
+            <a th:href="@{/admin/users}" class="nav-link" th:classappend="${activeNav == 'admin-users'} ? ' active'">User Accounts</a>
+            <a th:href="@{/admin/academic}" class="nav-link" th:classappend="${activeNav == 'admin-academic'} ? ' active'">Academic Structure</a>
+            <a th:href="@{/admin/assignments}" class="nav-link" th:classappend="${activeNav == 'admin-assignments'} ? ' active'">Faculty Assignments</a>
+            <a th:href="@{/admin/enrollments}" class="nav-link" th:classappend="${activeNav == 'admin-enrollments'} ? ' active'">Student Enrollments</a>
+            <a th:href="@{/admin/policies}" class="nav-link" th:classappend="${activeNav == 'admin-policies'} ? ' active'">Security Policies</a>
+            <a th:href="@{/admin/monitoring}" class="nav-link" th:classappend="${activeNav == 'admin-monitoring'} ? ' active'">Exam Monitoring</a>
+            <a th:href="@{/admin/reports}" class="nav-link" th:classappend="${activeNav == 'admin-reports'} ? ' active'">Reports &amp; Analytics</a>
+            <a th:href="@{/admin/audit}" class="nav-link" th:classappend="${activeNav == 'admin-audit'} ? ' active'">Audit Logs</a>
+            <a th:href="@{/admin/support}" class="nav-link" th:classappend="${activeNav == 'admin-support'} ? ' active'">Support Desk</a>
+        </div>
+
+        <div sec:authorize="hasRole('FACULTY')">
+            <div class="nav-section-label">Faculty Workspace</div>
+            <a th:href="@{/faculty/dashboard}" class="nav-link" th:classappend="${activeNav == 'faculty-dashboard'} ? ' active'">Dashboard</a>
+            <a th:href="@{/faculty/assignments}" class="nav-link" th:classappend="${activeNav == 'faculty-assignments'} ? ' active'">My Subjects &amp; Students</a>
+            <a th:href="@{/faculty/questions}" class="nav-link" th:classappend="${activeNav == 'faculty-questions'} ? ' active'">Question Bank</a>
+            <a th:href="@{/faculty/papers}" class="nav-link" th:classappend="${activeNav == 'faculty-papers'} ? ' active'">Question Papers</a>
+            <a th:href="@{/faculty/exams}" class="nav-link" th:classappend="${activeNav == 'faculty-exams'} ? ' active'">Examinations</a>
+            <a th:href="@{/faculty/monitoring}" class="nav-link" th:classappend="${activeNav == 'faculty-monitoring'} ? ' active'">Live Monitoring</a>
+            <a th:href="@{/faculty/evaluations}" class="nav-link" th:classappend="${activeNav == 'faculty-evaluations'} ? ' active'">Evaluations &amp; Results</a>
+            <a th:href="@{/faculty/reports}" class="nav-link" th:classappend="${activeNav == 'faculty-reports'} ? ' active'">Analytics &amp; Reports</a>
+            <a th:href="@{/faculty/support}" class="nav-link" th:classappend="${activeNav == 'faculty-support'} ? ' active'">Support Desk</a>
+        </div>
+
+        <div sec:authorize="hasRole('STUDENT')">
+            <div class="nav-section-label">Student Portal</div>
+            <a th:href="@{/student/dashboard}" class="nav-link" th:classappend="${activeNav == 'student-dashboard'} ? ' active'">Dashboard</a>
+            <a th:href="@{/student/subjects}" class="nav-link" th:classappend="${activeNav == 'student-subjects'} ? ' active'">Enrolled Subjects</a>
+            <a th:href="@{/student/exams}" class="nav-link" th:classappend="${activeNav == 'student-exams'} ? ' active'">Examinations</a>
+            <a th:href="@{/student/results}" class="nav-link" th:classappend="${activeNav == 'student-results'} ? ' active'">Results &amp; Performance</a>
+            <a th:href="@{/student/support}" class="nav-link" th:classappend="${activeNav == 'student-support'} ? ' active'">Help &amp; Support</a>
+        </div>
+
+        <div class="nav-section-label">Account</div>
+        <a th:href="@{/notifications}" class="nav-link" th:classappend="${activeNav == 'notifications'} ? ' active'">
+            Notifications
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  class="badge badge-primary" th:text="${unreadNotificationCount}">0</span>
+        </a>
+        <a th:href="@{/account/profile}" class="nav-link" th:classappend="${activeNav == 'profile'} ? ' active'">Profile &amp; Password</a>
+    </nav>
+</aside>
+
+<header th:fragment="topbar(pageTitle)" class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" onclick="document.getElementById('appSidebar').classList.toggle('open')">Menu</button>
+        <h1 class="topbar-title" th:text="${pageTitle}">ExamSphere</h1>
+    </div>
+    <div class="topbar-right">
+        <a th:href="@{/notifications}" class="btn btn-secondary btn-sm">
+            Alerts
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  class="badge badge-danger" th:text="${unreadNotificationCount}">0</span>
+        </a>
+        <span class="badge badge-primary" sec:authentication="name">user</span>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div th:if="${warningMessage}" class="alert alert-warning" th:text="${warningMessage}"></div>
+</div>
+
+</html>

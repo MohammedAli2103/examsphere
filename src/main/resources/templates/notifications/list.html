@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Notifications', 'notifications', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">In-Application Notifications</span>
+            <form th:action="@{/notifications/read-all}" method="post">
+                <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read</button>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Category</th>
+                    <th>Notification</th>
+                    <th>Received</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(notifications)}">
+                    <td colspan="5" class="empty-state">You have no notifications.</td>
+                </tr>
+                <tr th:each="n : ${notifications}">
+                    <td>
+                        <span th:if="${n.read}" class="badge badge-neutral">Read</span>
+                        <span th:unless="${n.read}" class="badge badge-primary">Unread</span>
+                    </td>
+                    <td><span class="badge badge-neutral" th:text="${n.notificationType}">ANNOUNCEMENT</span></td>
+                    <td>
+                        <strong th:text="${n.title}">Title</strong>
+                        <div style="color:var(--text-secondary);" th:text="${n.message}">Message</div>
+                    </td>
+                    <td class="mono" th:text="${n.createdAt}">timestamp</td>
+                    <td>
+                        <div class="flex-row">
+                            <a th:if="${n.actionUrl != null}" th:href="@{${n.actionUrl}}" class="btn btn-secondary btn-sm">Open</a>
+                            <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">Mark Read</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

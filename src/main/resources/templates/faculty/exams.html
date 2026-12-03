@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Examination Management', 'faculty-exams', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Schedule New Examination</span></div>
+        <div class="card-body">
+            <form th:action="@{/faculty/exams}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Examination Title</label>
+                        <input name="title" class="form-control" required placeholder="Midterm Assessment 2026">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Finalized Question Paper</label>
+                        <select name="paperId" class="form-control" required>
+                            <option th:each="p : ${finalizedPapers}" th:value="${p.id}"
+                                    th:text="${p.subject.code + ' - ' + p.title + ' (' + p.totalMarks + ' marks)'}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Security Policy</label>
+                        <select name="securityPolicyId" class="form-control">
+                            <option value="">Institutional Default</option>
+                            <option th:each="pol : ${policies}" th:value="${pol.id}" th:text="${pol.policyName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Window Start</label>
+                        <input name="windowStart" type="datetime-local" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Window End</label>
+                        <input name="windowEnd" type="datetime-local" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (Minutes)</label>
+                        <input name="durationMinutes" type="number" min="1" max="480" value="60" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Passing Marks</label>
+                        <input name="passingMarks" type="number" step="0.5" min="0" value="10" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eligibility Scope</label>
+                        <select name="eligibilityType" class="form-control" required>
+                            <option th:each="et : ${eligibilityTypes}" th:value="${et}" th:text="${et}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Section (if SECTION_ONLY)</label>
+                        <select name="eligibleSectionId" class="form-control">
+                            <option value="">All Sections</option>
+                            <option th:each="sec : ${sections}" th:value="${sec.id}"
+                                    th:text="${sec.semester.displayLabel + ' / Sec ' + sec.name}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex-row" style="margin-bottom:14px;">
+                    <label><input type="checkbox" name="negativeMarkingEnabled" value="true" checked> Enable Negative Marking</label>
+                    <label><input type="checkbox" name="randomizeQuestions" value="true"> Randomize Question Order</label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Candidate Instructions</label>
+                    <textarea name="instructions" class="form-control" placeholder="Read all instructions carefully before beginning..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Examination Draft</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Examinations</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Duration</th>
+                    <th>Total / Pass</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(exams)}">
+                    <td colspan="6" class="empty-state">No examinations scheduled yet.</td>
+                </tr>
+                <tr th:each="e : ${exams}">
+                    <td th:text="${e.title}">Title</td>
+                    <td class="mono" th:text="${e.subject.code}">CS101</td>
+                    <td th:text="${e.durationMinutes + ' mins'}">60 mins</td>
+                    <td class="mono" th:text="${e.totalMarks + ' / ' + e.passingMarks}">50 / 20</td>
+                    <td>
+                        <span th:if="${e.status.name() == 'DRAFT'}" class="badge badge-warning">DRAFT</span>
+                        <span th:if="${e.status.name() == 'PUBLISHED'}" class="badge badge-success">PUBLISHED</span>
+                        <span th:if="${e.status.name() == 'RESULTS_PUBLISHED'}" class="badge badge-primary">RESULTS PUBLISHED</span>
+                    </td>
+                    <td>
+                        <div class="flex-row">
+                            <a th:href="@{/faculty/exams/{id}/preview(id=${e.id})}" class="btn btn-secondary btn-sm">Preview</a>
+                            <form th:if="${e.status.name() == 'DRAFT'}" th:action="@{/faculty/exams/{id}/publish(id=${e.id})}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm">Publish Now</button>
+                            </form>
+                            <a th:if="${e.status.name() != 'DRAFT'}" th:href="@{/faculty/monitoring/{id}(id=${e.id})}" class="btn btn-primary btn-sm">Monitor</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

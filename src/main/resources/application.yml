@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: ExamSphere
+  profiles:
+    default: dev
+  datasource:
+    url: ${EXAMSPHERE_DB_URL:jdbc:postgresql://localhost:5432/examsphere}
+    username: ${EXAMSPHERE_DB_USER:examsphere_user}
+    password: ${EXAMSPHERE_DB_PASSWORD:examsphere_dev_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: ExamSphereHikariPool
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 20000
+      idle-timeout: 300000
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+server:
+  port: ${SERVER_PORT:8085}
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    include-message: never
+    include-stacktrace: never
+
+examsphere:
+  storage:
+    root-dir: ${EXAMSPHERE_STORAGE_DIR:./data/uploads}
+  bootstrap:
+    admin-username: ${EXAMSPHERE_ADMIN_USERNAME:}
+    admin-email: ${EXAMSPHERE_ADMIN_EMAIL:}
+    admin-password: ${EXAMSPHERE_ADMIN_PASSWORD:}
+    admin-full-name: ${EXAMSPHERE_ADMIN_NAME:Institutional Administrator}
+    seed-demo-data: ${EXAMSPHERE_SEED_DEMO:false}
+  exam:
+    timeout-check-interval-ms: 15000

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Support Desk', 'admin-support', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Institutional Support Tickets</span></div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(tickets)}" class="empty-state">No support tickets submitted.</div>
+            <div th:each="t : ${tickets}" style="padding:16px 0;border-bottom:1px solid var(--border-color);">
+                <div class="flex-row" style="justify-content:space-between;">
+                    <div>
+                        <strong th:text="'#' + ${t.id} + ' — ' + ${t.subject}">Ticket</strong>
+                        <div style="font-size:12px;color:var(--text-muted);" th:text="'From: ' + ${t.requester.fullName} + ' (' + ${t.requester.username} + ')'">Requester</div>
+                    </div>
+                    <div class="flex-row">
+                        <span class="badge badge-neutral" th:text="${t.category}">CAT</span>
+                        <span class="badge badge-warning" th:text="${t.priority}">PRIO</span>
+                        <span class="badge badge-primary" th:text="${t.status}">OPEN</span>
+                    </div>
+                </div>
+                <p style="margin:8px 0;" th:text="${t.description}">Description</p>
+                <div th:each="r : ${t.replies}" style="background:#f8fafc;padding:8px 12px;border-radius:6px;margin-bottom:6px;">
+                    <strong th:text="${r.author.fullName}">Responder</strong>: <span th:text="${r.message}">Message</span>
+                </div>
+                <form th:action="@{/admin/support/{id}/reply(id=${t.id})}" method="post" class="flex-row" style="margin-top:10px;">
+                    <input name="message" class="form-control" style="flex:1;min-width:240px;" required placeholder="Write response...">
+                    <select name="status" class="form-control" style="width:160px;">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == t.status}" th:text="${s}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Reply &amp; Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

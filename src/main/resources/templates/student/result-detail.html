@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Result Scorecard', 'student-results', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title" th:text="${result.attempt.examination.title}">Exam Scorecard</span>
+            <a th:href="@{/student/reports/result/{id}/pdf(id=${result.id})}" class="btn btn-primary btn-sm">Download PDF Scorecard</a>
+        </div>
+        <div class="card-body">
+            <div class="grid-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Subject</div>
+                    <div class="stat-value" style="font-size:18px;" th:text="${result.attempt.examination.subject.code + ' - ' + result.attempt.examination.subject.name}">CS101</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Obtained / Max</div>
+                    <div class="stat-value mono" th:text="${result.totalObtainedMarks + ' / ' + result.totalMaxMarks}">40 / 50</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Percentage &amp; Grade</div>
+                    <div class="stat-value mono" th:text="${result.percentage + '% (' + result.grade + ')'}">80% (A)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Final Status</div>
+                    <div class="stat-value" style="font-size:20px;" th:text="${result.passed ? 'PASSED' : 'FAILED'}">PASSED</div>
+                </div>
+            </div>
+            <p style="color:var(--text-secondary);">
+                Published at: <span class="mono" th:text="${result.publishedAt}">time</span>
+            </p>
+            <div style="margin-top:16px;">
+                <a th:href="@{/student/results}" class="btn btn-secondary">Back to Results</a>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

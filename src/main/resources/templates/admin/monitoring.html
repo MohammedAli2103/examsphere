@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Institutional Exam Monitoring', 'admin-monitoring', ~{::section})}">
+<section>
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Active Attempts</div>
+            <div class="stat-value" th:text="${inProgressCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Policy Terminations</div>
+            <div class="stat-value" th:text="${terminatedCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Scheduled Exams</div>
+            <div class="stat-value" th:text="${#lists.size(exams)}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Recent Security Telemetry Across Institution</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Exam</th>
+                    <th>Student</th>
+                    <th>Event</th>
+                    <th>Weight</th>
+                    <th>IP</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentEvents)}">
+                    <td colspan="7" class="empty-state">No security incidents recorded.</td>
+                </tr>
+                <tr th:each="ev : ${recentEvents}">
+                    <td class="mono" th:text="${ev.occurredAt}">time</td>
+                    <td th:text="${ev.attempt.examination.title}">Exam</td>
+                    <td class="mono" th:text="${ev.attempt.student.rollNumber}">STU-001</td>
+                    <td><span class="badge badge-warning" th:text="${ev.eventType}">EVENT</span></td>
+                    <td class="mono" th:text="${ev.weightApplied}">0</td>
+                    <td class="mono" th:text="${ev.observedIp} ?: '-'">ip</td>
+                    <td th:text="${ev.details}">details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

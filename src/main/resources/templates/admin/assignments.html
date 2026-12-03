@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Faculty Assignments', 'admin-assignments', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Assign Faculty to Subject &amp; Section</span></div>
+        <div class="card-body">
+            <form th:action="@{/admin/assignments}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Faculty Member</label>
+                        <select name="facultyId" class="form-control" required>
+                            <option th:each="f : ${facultyList}" th:value="${f.id}"
+                                    th:text="${f.employeeCode + ' - ' + f.user.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select name="subjectId" class="form-control" required>
+                            <option th:each="s : ${subjects}" th:value="${s.id}"
+                                    th:text="${s.code + ' - ' + s.name + ' (' + s.semester.displayLabel + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Section (Must match Subject's Semester)</label>
+                        <select name="sectionId" class="form-control" required>
+                            <option th:each="sec : ${sections}" th:value="${sec.id}"
+                                    th:text="${sec.semester.displayLabel + ' / Sec ' + sec.name}"></option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Assign Faculty</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Active &amp; Historical Assignments</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Faculty</th>
+                    <th>Subject</th>
+                    <th>Section</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="5" class="empty-state">No faculty assignments yet.</td>
+                </tr>
+                <tr th:each="a : ${assignments}">
+                    <td th:text="${a.faculty.employeeCode + ' - ' + a.faculty.user.fullName}">Faculty</td>
+                    <td th:text="${a.subject.code + ' - ' + a.subject.name}">Subject</td>
+                    <td th:text="${a.section.semester.displayLabel + ' / Sec ' + a.section.name}">Section</td>
+                    <td>
+                        <span th:if="${a.active}" class="badge badge-success">ACTIVE</span>
+                        <span th:unless="${a.active}" class="badge badge-neutral">INACTIVE</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/assignments/{id}/toggle(id=${a.id})}" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

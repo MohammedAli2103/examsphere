@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Question Bank', 'faculty-questions', ~{::section})}">
+<section>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><span class="card-title">Add MCQ Question (Single or Multiple Answer)</span></div>
+            <div class="card-body">
+                <form th:action="@{/faculty/questions/mcq}" method="post" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Subject</label>
+                            <select name="subjectId" class="form-control" required>
+                                <option th:each="s : ${assignedSubjects}" th:value="${s.id}" th:text="${s.code + ' - ' + s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Difficulty</label>
+                            <select name="difficulty" class="form-control" required>
+                                <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Topic</label>
+                            <input name="topic" class="form-control" required placeholder="Polymorphism">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Marks</label>
+                            <input name="maxMarks" type="number" step="0.5" min="0.5" value="2" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Negative Marks</label>
+                            <input name="negativeMarks" type="number" step="0.25" min="0" value="0" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Question Prompt</label>
+                        <textarea name="promptText" class="form-control" required placeholder="Enter the question statement..."></textarea>
+                    </div>
+                    <div class="flex-row" style="margin-bottom:12px;">
+                        <label><input type="checkbox" name="allowMultiple" value="true"> Allow Multiple Correct Options</label>
+                        <label><input type="checkbox" name="partialMarking" value="true"> Enable Partial Marking</label>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group" th:each="idx : ${#numbers.sequence(0, 3)}">
+                            <label class="form-label">
+                                <input type="checkbox" name="correctIndices" th:value="${idx}">
+                                Option <span th:text="${idx + 1}">1</span> (check if correct)
+                            </label>
+                            <input name="optionText" class="form-control" th:required="${idx < 2}" placeholder="Option text">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Optional Attachment (PNG/JPG/PDF)</label>
+                        <input type="file" name="attachment" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save MCQ Question</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">Add Descriptive Question &amp; CSV Bulk Import</span></div>
+            <div class="card-body">
+                <form th:action="@{/faculty/questions/descriptive}" method="post" enctype="multipart/form-data" style="margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border-color);">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Subject</label>
+                            <select name="subjectId" class="form-control" required>
+                                <option th:each="s : ${assignedSubjects}" th:value="${s.id}" th:text="${s.code + ' - ' + s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Difficulty</label>
+                            <select name="difficulty" class="form-control" required>
+                                <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Topic</label>
+                            <input name="topic" class="form-control" required placeholder="Threads &amp; Locks">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Marks</label>
+                            <input name="maxMarks" type="number" step="0.5" min="1" value="10" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Word Count (Optional)</label>
+                            <input name="maxWordCount" type="number" min="10" placeholder="300" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Question Prompt</label>
+                        <textarea name="promptText" class="form-control" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Evaluation Rubric (Visible only to Faculty)</label>
+                        <textarea name="evaluationRubric" class="form-control" required placeholder="Key grading points and mark split..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Descriptive Question</button>
+                </form>
+
+                <form th:action="@{/faculty/questions/import-csv}" method="post" enctype="multipart/form-data">
+                    <label class="form-label">CSV Bulk Question Import</label>
+                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+                        Columns: <span class="mono">type,difficulty,topic,promptText,maxMarks,negativeMarks,options(|)orRubric,correctIndices(;)</span>
+                    </p>
+                    <div class="flex-row">
+                        <select name="subjectId" class="form-control" style="width:180px;" required>
+                            <option th:each="s : ${assignedSubjects}" th:value="${s.id}" th:text="${s.code}"></option>
+                        </select>
+                        <input type="file" name="file" accept=".csv" class="form-control" style="width:220px;" required>
+                        <button type="submit" class="btn btn-secondary">Import CSV</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Question Bank Repository</span>
+            <form th:action="@{/faculty/questions}" method="get" class="flex-row">
+                <select name="subjectId" class="form-control" style="width:160px;">
+                    <option value="">All Assigned</option>
+                    <option th:each="s : ${assignedSubjects}" th:value="${s.id}" th:selected="${selectedSubjectId == s.id}" th:text="${s.code}"></option>
+                </select>
+                <select name="type" class="form-control" style="width:150px;">
+                    <option value="">All Types</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:selected="${selectedType == t}" th:text="${t.displayName}"></option>
+                </select>
+                <input type="text" name="q" th:value="${keyword}" class="form-control" style="width:180px;" placeholder="Search topic/prompt">
+                <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Topic</th>
+                    <th>Prompt</th>
+                    <th>Difficulty</th>
+                    <th>Marks</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(questions)}">
+                    <td colspan="8" class="empty-state">No questions match your filter.</td>
+                </tr>
+                <tr th:each="qItem : ${questions}">
+                    <td class="mono" th:text="${qItem.subject.code}">CS101</td>
+                    <td><span class="badge badge-primary" th:text="${qItem.questionType.displayName}">MCQ</span></td>
+                    <td th:text="${qItem.topic}">Topic</td>
+                    <td th:text="${#strings.abbreviate(qItem.promptText, 90)}">Prompt</td>
+                    <td th:text="${qItem.difficultyLevel}">MEDIUM</td>
+                    <td class="mono" th:text="${qItem.maxMarks}">2.00</td>
+                    <td>
+                        <span th:if="${qItem.active}" class="badge badge-success">ACTIVE</span>
+                        <span th:unless="${qItem.active}" class="badge badge-neutral">INACTIVE</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/faculty/questions/{id}/toggle(id=${qItem.id})}" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Examinations', 'student-exams', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Eligible Scheduled Examinations</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Subject</th>
+                    <th>Schedule Window (UTC)</th>
+                    <th>Duration</th>
+                    <th>Total / Pass</th>
+                    <th>Attempt Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(exams)}">
+                    <td colspan="7" class="empty-state">No examinations are currently scheduled for your enrollments.</td>
+                </tr>
+                <tr th:each="e : ${exams}" th:with="att=${attemptsByExamId[e.id]}">
+                    <td th:text="${e.title}">Midterm</td>
+                    <td class="mono" th:text="${e.subject.code + ' - ' + e.subject.name}">CS101</td>
+                    <td class="mono" th:text="${e.windowStart + ' → ' + e.windowEnd}">Window</td>
+                    <td th:text="${e.durationMinutes + ' mins'}">60 mins</td>
+                    <td class="mono" th:text="${e.totalMarks + ' / ' + e.passingMarks}">50 / 20</td>
+                    <td>
+                        <span th:if="${att == null}" class="badge badge-neutral">NOT STARTED</span>
+                        <span th:if="${att != null and att.inProgress}" class="badge badge-warning">IN PROGRESS</span>
+                        <span th:if="${att != null and !att.inProgress}" class="badge badge-success" th:text="${att.status}">SUBMITTED</span>
+                    </td>
+                    <td>
+                        <a th:if="${att == null or att.inProgress}"
+                           th:href="@{/student/exams/{id}/instructions(id=${e.id})}"
+                           class="btn btn-primary btn-sm"
+                           th:text="${att != null and att.inProgress ? 'Resume Exam' : 'View Instructions'}">View</a>
+                        <span th:if="${att != null and !att.inProgress}" style="color:var(--text-muted);">Completed</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Examination Attempt History</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Started</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Warnings</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(attempts)}">
+                    <td colspan="5" class="empty-state">No examination attempts recorded yet.</td>
+                </tr>
+                <tr th:each="a : ${attempts}">
+                    <td th:text="${a.examination.title}">Exam</td>
+                    <td class="mono" th:text="${a.startedAt}">start</td>
+                    <td class="mono" th:text="${a.submittedAt} ?: '-'">end</td>
+                    <td><span class="badge badge-neutral" th:text="${a.status}">SUBMITTED</span></td>
+                    <td th:text="${a.warningCount}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

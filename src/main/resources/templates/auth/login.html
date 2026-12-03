@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | ExamSphere</title>
+    <link rel="stylesheet" th:href="@{/css/examsphere.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <div class="flex-row" style="margin-bottom:20px;">
+        <div class="brand-mark">ES</div>
+        <div>
+            <h1 style="font-size:20px;font-weight:700;">ExamSphere</h1>
+            <p style="font-size:12px;color:var(--text-muted);">Institutional Online Examination System</p>
+        </div>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger">
+        Invalid username or password, or your account is locked/inactive.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success">
+        You have been signed out securely.
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input id="username" name="username" type="text" class="form-control" required autofocus placeholder="Enter your institutional username">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign In</button>
+    </form>
+
+    <div style="margin-top:16px;text-align:center;font-size:13px;">
+        <a th:href="@{/forgot-password}">Forgot password?</a>
+    </div>
+</div>
+</body>
+</html>

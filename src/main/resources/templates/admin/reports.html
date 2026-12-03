@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Institutional Analytics & Reports', 'admin-reports', ~{::section})}">
+<section>
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Students / Faculty</div>
+            <div class="stat-value" th:text="${analytics.totalStudents + ' / ' + analytics.totalFaculty}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Subjects / Exams</div>
+            <div class="stat-value" th:text="${analytics.totalSubjects + ' / ' + analytics.totalExaminations}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed Attempts</div>
+            <div class="stat-value" th:text="${analytics.completedAttempts + ' / ' + analytics.totalAttempts}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Mean Published %</div>
+            <div class="stat-value mono" th:text="${analytics.averagePercentage + '%'}">0%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Security Signals</div>
+            <div class="stat-value" th:text="${analytics.securityIncidents}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Download Institutional Reports</span></div>
+        <div class="card-body flex-row">
+            <a th:href="@{/admin/reports/institutional/pdf}" class="btn btn-primary">Institutional Summary (PDF)</a>
+            <a th:href="@{/admin/reports/security-incidents/csv}" class="btn btn-secondary">Security Incidents (CSV)</a>
+            <a th:href="@{/admin/reports/faculty/csv}" class="btn btn-secondary">Faculty Assignments (CSV)</a>
+        </div>
+    </div>
+</section>
+</html>

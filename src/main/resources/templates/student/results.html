@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Published Results', 'student-results', ~{::section})}">
+<section>
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Published Scorecards</div>
+            <div class="stat-value" th:text="${#lists.size(results)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Average Percentage</div>
+            <div class="stat-value mono" th:text="${averagePercentage + '%'}">0%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Exams Passed</div>
+            <div class="stat-value" th:text="${passedCount}">0</div>
+        </div>
+    </div>
+
+    <div class="grid-2" th:if="${performance != null and !performance.subjectAverages.isEmpty()}">
+        <div class="card">
+            <div class="card-header"><span class="card-title">Subject-wise Average Performance</span></div>
+            <div class="card-body">
+                <div th:each="entry : ${performance.subjectAverages}" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-color);">
+                    <span th:text="${entry.key}">Subject</span>
+                    <strong class="mono" th:text="${entry.value + '%'}">80%</strong>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span class="card-title">Strengths &amp; Focus Areas</span></div>
+            <div class="card-body">
+                <p><strong>Strengths (&ge; 75%):</strong>
+                    <span th:if="${#lists.isEmpty(performance.strengths)}" style="color:var(--text-muted);">None yet</span>
+                    <span th:each="s : ${performance.strengths}" class="badge badge-success" style="margin-right:4px;" th:text="${s}">Subject</span>
+                </p>
+                <p style="margin-top:12px;"><strong>Needs Improvement (&lt; 50%):</strong>
+                    <span th:if="${#lists.isEmpty(performance.needsAttention)}" style="color:var(--text-muted);">None</span>
+                    <span th:each="w : ${performance.needsAttention}" class="badge badge-warning" style="margin-right:4px;" th:text="${w}">Subject</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Published Examination Results</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Outcome</th>
+                    <th>Scorecard</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(results)}">
+                    <td colspan="7" class="empty-state">No published examination results available yet.</td>
+                </tr>
+                <tr th:each="r : ${results}">
+                    <td th:text="${r.attempt.examination.title}">Exam</td>
+                    <td class="mono" th:text="${r.attempt.examination.subject.code + ' - ' + r.attempt.examination.subject.name}">CS101</td>
+                    <td class="mono" th:text="${r.totalObtainedMarks + ' / ' + r.totalMaxMarks}">42 / 50</td>
+                    <td class="mono" th:text="${r.percentage + '%'}">84%</td>
+                    <td><span class="badge badge-primary" th:text="${r.grade}">A</span></td>
+                    <td>
+                        <span th:if="${r.passed}" class="badge badge-success">PASSED</span>
+                        <span th:unless="${r.passed}" class="badge badge-danger">FAILED</span>
+                    </td>
+                    <td>
+                        <div class="flex-row">
+                            <a th:href="@{/student/results/{id}(id=${r.id})}" class="btn btn-secondary btn-sm">Details</a>
+                            <a th:href="@{/student/reports/result/{id}/pdf(id=${r.id})}" class="btn btn-primary btn-sm">PDF</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

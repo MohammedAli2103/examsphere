@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: examsphere-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${EXAMSPHERE_DB_NAME:-examsphere}
+      POSTGRES_USER: ${EXAMSPHERE_DB_USER:-examsphere_user}
+      POSTGRES_PASSWORD: ${EXAMSPHERE_DB_PASSWORD:-examsphere_dev_pass}
+    ports:
+      - "${EXAMSPHERE_DB_PORT:-5432}:5432"
+    volumes:
+      - examsphere_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXAMSPHERE_DB_USER:-examsphere_user} -d ${EXAMSPHERE_DB_NAME:-examsphere}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  examsphere_pgdata:

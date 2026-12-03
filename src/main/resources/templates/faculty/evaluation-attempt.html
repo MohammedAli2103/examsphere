@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Grade Attempt', 'faculty-evaluations', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 th:text="${attempt.student.rollNumber + ' — ' + attempt.student.user.fullName}">Student</h2>
+                <p style="color:var(--text-secondary);" th:text="${attempt.examination.title}">Exam</p>
+            </div>
+            <div class="flex-row">
+                <span th:if="${result != null}" class="badge badge-primary"
+                      th:text="'Current Score: ' + ${result.totalObtainedMarks} + ' / ' + ${result.totalMaxMarks}">Score</span>
+                <a th:href="@{/faculty/evaluations/exam/{id}(id=${attempt.examination.id})}" class="btn btn-secondary">Back to Submissions</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:each="ans : ${answers}" class="card">
+        <div class="card-header">
+            <span class="card-title" th:text="${ans.question.questionType.displayName + ' — ' + ans.question.topic}">Question</span>
+            <span class="badge badge-neutral" th:text="'Max Marks: ' + ${ans.question.maxMarks}">Max</span>
+        </div>
+        <div class="card-body">
+            <p style="font-weight:600;margin-bottom:10px;" th:text="${ans.question.promptText}">Prompt</p>
+
+            <div th:if="${ans.question.questionType.name() == 'DESCRIPTIVE'}">
+                <div style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--border-color);margin-bottom:12px;">
+                    <strong>Student Answer:</strong>
+                    <p style="white-space:pre-line;margin-top:6px;" th:text="${ans.descriptiveText} ?: '(Blank)'"></p>
+                </div>
+                <div style="background:#fffbeb;padding:10px;border-radius:8px;margin-bottom:12px;"
+                     th:if="${ans.question instanceof T(com.examsphere.modules.questionbank.entity.DescriptiveQuestion)}">
+                    <strong>Evaluation Rubric:</strong>
+                    <span th:text="${ans.question.evaluationRubric}">Rubric</span>
+                </div>
+                <form th:action="@{/faculty/evaluations/attempt/{aid}/answer/{ansId}(aid=${attempt.id},ansId=${ans.id})}" method="post" class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Awarded Marks</label>
+                        <input type="number" step="0.5" min="0" name="awardedMarks"
+                               th:value="${ans.awardedMarks} ?: 0" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Evaluator Remarks</label>
+                        <input type="text" name="remarks" th:value="${ans.evaluatorRemarks}" class="form-control" placeholder="Feedback on answer...">
+                    </div>
+                    <div class="form-group" style="justify-content:flex-end;">
+                        <button type="submit" class="btn btn-primary">Save Marks</button>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${ans.question.questionType.name() != 'DESCRIPTIVE'}">
+                <p>Auto-evaluated Marks: <strong class="mono" th:text="${ans.awardedMarks} ?: '0.00'">0.00</strong></p>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

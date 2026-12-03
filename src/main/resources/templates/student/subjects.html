@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Enrolled Subjects', 'student-subjects', ~{::section})}">
+<section>
+    <div class="card" th:if="${section != null}">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <strong>Academic Placement:</strong>
+                <span th:text="${section.semester.displayLabel}">Semester</span> —
+                <span class="badge badge-primary" th:text="'Section ' + ${section.name}">Section A</span>
+            </div>
+            <div th:if="${studentProfile != null}">
+                Roll Number: <span class="mono" th:text="${studentProfile.rollNumber}">STU-001</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Enrolled Subjects &amp; Faculty</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Credits</th>
+                    <th>Semester</th>
+                    <th>Assigned Faculty</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(enrollments)}">
+                    <td colspan="5" class="empty-state">You are not enrolled in any subjects yet.</td>
+                </tr>
+                <tr th:each="e : ${enrollments}">
+                    <td class="mono" th:text="${e.subject.code}">CS101</td>
+                    <td th:text="${e.subject.name}">Subject</td>
+                    <td th:text="${e.subject.credits}">4</td>
+                    <td th:text="${e.subject.semester.displayLabel}">Semester</td>
+                    <td>
+                        <span th:each="fa, iter : ${facultyBySubject[e.subject.id]}">
+                            <span th:text="${fa.faculty.user.fullName + ' (Sec ' + fa.section.name + ')'}">Faculty</span><span th:if="${!iter.last}">, </span>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

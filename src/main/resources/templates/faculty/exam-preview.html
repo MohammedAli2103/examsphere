@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Examination Preview', 'faculty-exams', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 th:text="${exam.title}">Exam Title</h2>
+                <p style="color:var(--text-secondary);">
+                    Subject: <span class="mono" th:text="${exam.subject.code + ' - ' + exam.subject.name}">CS101</span> |
+                    Duration: <span th:text="${exam.durationMinutes + ' mins'}">60 mins</span> |
+                    Total Marks: <span class="mono" th:text="${exam.totalMarks}">50</span>
+                </p>
+            </div>
+            <div class="flex-row">
+                <form th:if="${exam.status.name() == 'DRAFT'}" th:action="@{/faculty/exams/{id}/publish(id=${exam.id})}" method="post">
+                    <button type="submit" class="btn btn-success">Publish Examination Directly</button>
+                </form>
+                <a th:href="@{/faculty/exams}" class="btn btn-secondary">Back to Exams</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Question Paper Preview</span></div>
+        <div class="card-body">
+            <div th:each="item : ${exam.questionPaper.items}" style="padding:14px 0;border-bottom:1px solid var(--border-color);">
+                <div class="flex-row" style="justify-content:space-between;">
+                    <strong>Q<span th:text="${item.itemOrder}">1</span>. <span th:text="${item.question.promptText}">Prompt</span></strong>
+                    <span class="badge badge-primary" th:text="${item.allocatedMarks + ' marks'}">2 marks</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;"
+                     th:text="${item.question.questionType.displayName + ' | Topic: ' + item.question.topic}">Meta</div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

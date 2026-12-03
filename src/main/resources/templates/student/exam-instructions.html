@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Examination Instructions', 'student-exams', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title" th:text="${exam.title}">Exam Title</span>
+            <span class="badge badge-primary" th:text="${exam.subject.code + ' - ' + exam.subject.name}">Subject</span>
+        </div>
+        <div class="card-body">
+            <div class="grid-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Duration</div>
+                    <div class="stat-value" th:text="${exam.durationMinutes + ' min'}">60 min</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Marks</div>
+                    <div class="stat-value" th:text="${exam.totalMarks}">50</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Passing Marks</div>
+                    <div class="stat-value" th:text="${exam.passingMarks}">20</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Negative Marking</div>
+                    <div class="stat-value" th:text="${exam.negativeMarkingEnabled ? 'Enabled' : 'Disabled'}">Enabled</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <h3 style="margin-bottom:8px;">Examination Instructions</h3>
+                <p style="color:var(--text-secondary);"
+                   th:text="${exam.instructions} ?: 'Answer all questions honestly within the allotted duration. Your answers are auto-saved continuously.'"></p>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Monitoring &amp; Integrity Notice:</strong>
+                This examination monitors browser tab visibility, window focus, fullscreen state, clipboard actions, session uniqueness, and IP consistency under policy
+                "<span th:text="${exam.securityPolicy.policyName}">Default</span>".
+                Transient network interruptions preserve your saved answers and do not automatically penalize your attempt.
+            </div>
+
+            <div class="flex-row">
+                <form th:action="@{/student/exams/{id}/start(id=${exam.id})}" method="post">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${existingAttempt != null and existingAttempt.inProgress ? 'Resume Examination' : 'Start Examination Now'}">Start</button>
+                </form>
+                <a th:href="@{/student/exams}" class="btn btn-secondary">Back to Schedule</a>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

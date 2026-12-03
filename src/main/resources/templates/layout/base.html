@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, activeNav, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | ExamSphere'">ExamSphere</title>
+    <link rel="stylesheet" th:href="@{/css/examsphere.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{layout/fragments :: sidebar(${activeNav})}"></div>
+    <div class="main-area">
+        <div th:replace="~{layout/fragments :: topbar(${pageTitle})}"></div>
+        <main class="page-content">
+            <div th:replace="~{layout/fragments :: alerts}"></div>
+            <th:block th:replace="${content}"></th:block>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Question Papers', 'faculty-papers', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Create Draft Question Paper</span></div>
+        <div class="card-body">
+            <form th:action="@{/faculty/papers}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select name="subjectId" class="form-control" required>
+                            <option th:each="s : ${assignedSubjects}" th:value="${s.id}" th:text="${s.code + ' - ' + s.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Paper Title</label>
+                        <input name="title" class="form-control" required placeholder="Midterm Exam Paper Set A">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Paper Instructions</label>
+                    <textarea name="instructions" class="form-control" placeholder="General instructions for candidates..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Draft Paper</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">My Subject Question Papers</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Total Marks</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(papers)}">
+                    <td colspan="5" class="empty-state">No question papers created yet.</td>
+                </tr>
+                <tr th:each="p : ${papers}">
+                    <td th:text="${p.title}">Title</td>
+                    <td class="mono" th:text="${p.subject.code}">CS101</td>
+                    <td class="mono" th:text="${p.totalMarks}">50.00</td>
+                    <td>
+                        <span th:if="${p.finalized}" class="badge badge-success">FINALIZED</span>
+                        <span th:unless="${p.finalized}" class="badge badge-warning">DRAFT</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/faculty/papers/{id}(id=${p.id})}" class="btn btn-secondary btn-sm">Open Builder</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

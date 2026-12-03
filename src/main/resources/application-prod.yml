@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  thymeleaf:
+    cache: true
+
+examsphere:
+  bootstrap:
+    seed-demo-data: false
+
+logging:
+  level:
+    com.examsphere: INFO
+    org.springframework.security: WARN

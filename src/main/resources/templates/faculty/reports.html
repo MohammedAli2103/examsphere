@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Faculty Analytics & Reports', 'faculty-reports', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Subject &amp; Examination Performance Analytics</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Subject</th>
+                    <th>Submissions</th>
+                    <th>Passed</th>
+                    <th>Pass %</th>
+                    <th>Avg / High / Low</th>
+                    <th>Exports</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(examAnalytics)}">
+                    <td colspan="7" class="empty-state">No examination analytics available yet.</td>
+                </tr>
+                <tr th:each="ea : ${examAnalytics}">
+                    <td th:text="${ea.examTitle}">Exam</td>
+                    <td class="mono" th:text="${ea.subjectCode}">CS101</td>
+                    <td class="mono" th:text="${ea.submissions}">0</td>
+                    <td class="mono" th:text="${ea.passedCount}">0</td>
+                    <td class="mono" th:text="${ea.passPercentage + '%'}">0%</td>
+                    <td class="mono" th:text="${ea.averageMarks + ' / ' + ea.highestMarks + ' / ' + ea.lowestMarks}">0 / 0 / 0</td>
+                    <td>
+                        <div class="flex-row">
+                            <a th:href="@{/faculty/reports/exam/{id}/pdf(id=${ea.examId})}" class="btn btn-primary btn-sm">PDF</a>
+                            <a th:href="@{/faculty/reports/exam/{id}/csv(id=${ea.examId})}" class="btn btn-secondary btn-sm">CSV</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Student Enrollments', 'admin-enrollments', ~{::section})}">
+<section>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><span class="card-title">Individual Student Enrollment</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/enrollments}" method="post">
+                    <div class="form-group">
+                        <label class="form-label">Student</label>
+                        <select name="studentId" class="form-control" required>
+                            <option th:each="st : ${students}" th:value="${st.id}"
+                                    th:text="${st.rollNumber + ' - ' + st.user.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select name="subjectId" class="form-control" required>
+                            <option th:each="sub : ${subjects}" th:value="${sub.id}"
+                                    th:text="${sub.code + ' - ' + sub.name}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enroll Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">Bulk Section Enrollment</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/enrollments/bulk-section}" method="post">
+                    <div class="form-group">
+                        <label class="form-label">Section</label>
+                        <select name="sectionId" class="form-control" required>
+                            <option th:each="sec : ${sections}" th:value="${sec.id}"
+                                    th:text="${sec.semester.displayLabel + ' / Sec ' + sec.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select name="subjectId" class="form-control" required>
+                            <option th:each="sub : ${subjects}" th:value="${sub.id}"
+                                    th:text="${sub.code + ' - ' + sub.name}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Enroll Entire Section</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Enrollment Registry</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(enrollments)}">
+                    <td colspan="5" class="empty-state">No student enrollments recorded yet.</td>
+                </tr>
+                <tr th:each="e : ${enrollments}">
+                    <td class="mono" th:text="${e.student.rollNumber}">STU-001</td>
+                    <td th:text="${e.student.user.fullName}">Student</td>
+                    <td th:text="${e.subject.code + ' - ' + e.subject.name}">Subject</td>
+                    <td>
+                        <span th:if="${e.status.name() == 'ACTIVE'}" class="badge badge-success">ACTIVE</span>
+                        <span th:unless="${e.status.name() == 'ACTIVE'}" class="badge badge-neutral">DROPPED</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/enrollments/{id}/toggle(id=${e.id})}" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

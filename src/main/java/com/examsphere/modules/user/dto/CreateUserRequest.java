@@ -1,0 +1,37 @@
+package com.examsphere.modules.user.dto;
+
+import com.examsphere.modules.user.enums.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record CreateUserRequest(
+        @NotBlank(message = "Username is required")
+        @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+        String username,
+
+        @NotBlank(message = "Email is required")
+        @Email(message = "Invalid email format")
+        String email,
+
+        @NotBlank(message = "Full name is required")
+        @Size(min = 2, max = 120)
+        String fullName,
+
+        @NotBlank(message = "Initial password is required")
+        @Size(min = 8, max = 100, message = "Password must be at least 8 characters")
+        String password,
+
+        @NotNull(message = "Role is required")
+        Role role,
+
+        String institutionalCode,
+        String designation,
+        Integer admissionYear,
+        Long departmentId,
+        Long courseId,
+        Long semesterId,
+        Long sectionId
+) {
+}

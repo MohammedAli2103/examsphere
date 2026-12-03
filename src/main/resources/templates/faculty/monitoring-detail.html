@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Live Examination Console', 'faculty-monitoring', ~{::section})}">
+<section>
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Active Attempting</div>
+            <div class="stat-value" th:text="${activeCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed / Submitted</div>
+            <div class="stat-value" th:text="${submittedCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Warning / Auto-Submit</div>
+            <div class="stat-value mono" th:text="${exam.securityPolicy.warningThreshold + ' / ' + exam.securityPolicy.autoSubmitThreshold}">3 / 8</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title" th:text="'Live Candidate Sessions — ' + ${exam.title}">Live Sessions</span>
+            <span class="badge badge-info badge-primary">Auto-refreshing every 8s</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Roll #</th>
+                    <th>Candidate</th>
+                    <th>Status</th>
+                    <th>Remaining</th>
+                    <th>Violation Score</th>
+                    <th>Warnings</th>
+                    <th>Last IP</th>
+                </tr>
+                </thead>
+                <tbody id="liveAttemptsBody" th:data-exam-id="${exam.id}">
+                <tr th:if="${#lists.isEmpty(attemptRows)}">
+                    <td colspan="7" class="empty-state">No student attempts yet.</td>
+                </tr>
+                <tr th:each="r : ${attemptRows}">
+                    <td class="mono" th:text="${r.rollNumber}">STU-001</td>
+                    <td th:text="${r.studentName}">Name</td>
+                    <td><span class="badge badge-primary" th:text="${r.status}">IN_PROGRESS</span></td>
+                    <td class="mono" th:text="${(r.remainingSeconds / 60) + 'm ' + (r.remainingSeconds % 60) + 's'}">45m</td>
+                    <td class="mono" th:text="${r.violationScore}">0</td>
+                    <td th:text="${r.warningCount}">0</td>
+                    <td class="mono" th:text="${r.lastKnownIp} ?: '-'">127.0.0.1</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Security Signal Log</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Student</th>
+                    <th>Signal</th>
+                    <th>Severity</th>
+                    <th>Points</th>
+                    <th>IP</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(securityEvents)}">
+                    <td colspan="7" class="empty-state">No security signals recorded.</td>
+                </tr>
+                <tr th:each="ev : ${securityEvents}">
+                    <td class="mono" th:text="${ev.occurredAt}">time</td>
+                    <td th:text="${ev.attempt.student.rollNumber + ' - ' + ev.attempt.student.user.fullName}">Student</td>
+                    <td><span class="badge badge-warning" th:text="${ev.eventType}">TAB_SWITCH</span></td>
+                    <td th:text="${ev.severity}">MEDIUM</td>
+                    <td class="mono" th:text="${ev.weightApplied}">2</td>
+                    <td class="mono" th:text="${ev.observedIp} ?: '-'">ip</td>
+                    <td th:text="${ev.details}">details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script th:src="@{/js/live-monitor.js}"></script>
+</section>
+</html>

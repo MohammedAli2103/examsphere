@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Academic Structure', 'admin-academic', ~{::section})}">
+<section>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><span class="card-title">1. Create Department</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/academic/departments}" method="post">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Code</label>
+                            <input name="code" class="form-control" required placeholder="CSE">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input name="name" class="form-control" required placeholder="Computer Science &amp; Engineering">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input name="description" class="form-control" placeholder="Department overview">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Department</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">2. Create Course</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/academic/courses}" method="post">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select name="departmentId" class="form-control" required>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Course Code</label>
+                            <input name="code" class="form-control" required placeholder="BTECH-CSE">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Course Name</label>
+                            <input name="name" class="form-control" required placeholder="B.Tech Computer Science">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duration (Semesters)</label>
+                            <input name="durationSemesters" type="number" min="1" max="12" value="8" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Course</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">3. Create Semester</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/academic/semesters}" method="post">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Course</label>
+                            <select name="courseId" class="form-control" required>
+                                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.code + ' - ' + c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Semester #</label>
+                            <input name="semesterNumber" type="number" min="1" max="12" value="1" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Academic Year</label>
+                            <input name="academicYear" class="form-control" required placeholder="2026-27">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Semester</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">4. Create Section &amp; 5. Subject</span></div>
+            <div class="card-body">
+                <form th:action="@{/admin/academic/sections}" method="post" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border-color);">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Semester</label>
+                            <select name="semesterId" class="form-control" required>
+                                <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.displayLabel}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Section Name</label>
+                            <input name="name" class="form-control" required placeholder="A">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Add Section</button>
+                </form>
+
+                <form th:action="@{/admin/academic/subjects}" method="post">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Semester</label>
+                            <select name="semesterId" class="form-control" required>
+                                <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.displayLabel}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subject Code</label>
+                            <input name="code" class="form-control" required placeholder="CS401">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subject Name</label>
+                            <input name="name" class="form-control" required placeholder="Object-Oriented Systems">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Credits</label>
+                            <input name="credits" type="number" min="1" max="10" value="4" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Subject</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Student Section &amp; Faculty Department Placement</span></div>
+        <div class="card-body grid-2">
+            <form th:action="@{/admin/academic/students/placement}" method="post">
+                <div class="form-group">
+                    <label class="form-label">Student</label>
+                    <select name="studentProfileId" class="form-control" required>
+                        <option th:each="st : ${students}" th:value="${st.id}"
+                                th:text="${st.rollNumber + ' - ' + st.user.fullName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assign Section</label>
+                    <select name="sectionId" class="form-control" required>
+                        <option th:each="sec : ${sections}" th:value="${sec.id}"
+                                th:text="${sec.semester.displayLabel + ' / Sec ' + sec.name}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Update Student Placement</button>
+            </form>
+
+            <form th:action="@{/admin/academic/faculty/department}" method="post">
+                <div class="form-group">
+                    <label class="form-label">Faculty</label>
+                    <select name="facultyProfileId" class="form-control" required>
+                        <option th:each="f : ${facultyList}" th:value="${f.id}"
+                                th:text="${f.employeeCode + ' - ' + f.user.fullName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <select name="departmentId" class="form-control" required>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Update Faculty Department</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Subjects Directory</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Subject Name</th>
+                    <th>Course &amp; Semester</th>
+                    <th>Credits</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(subjects)}">
+                    <td colspan="4" class="empty-state">No subjects configured yet.</td>
+                </tr>
+                <tr th:each="sub : ${subjects}">
+                    <td class="mono" th:text="${sub.code}">CS401</td>
+                    <td th:text="${sub.name}">Subject</td>
+                    <td th:text="${sub.semester.displayLabel}">Semester</td>
+                    <td th:text="${sub.credits}">4</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

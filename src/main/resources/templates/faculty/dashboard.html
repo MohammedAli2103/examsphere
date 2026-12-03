@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Faculty Dashboard', 'faculty-dashboard', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 style="font-size:20px;" th:text="'Welcome, ' + ${facultyUser.fullName}">Welcome, Faculty</h2>
+                <p style="color:var(--text-secondary);">Employee ID: <span class="mono" th:text="${employeeCode}">FAC-001</span></p>
+            </div>
+            <div class="flex-row">
+                <a th:href="@{/faculty/questions}" class="btn btn-primary">Question Bank</a>
+                <a th:href="@{/faculty/exams}" class="btn btn-secondary">Manage Exams</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Assigned Subjects</div>
+            <div class="stat-value" th:text="${assignedSubjectsCount} ?: 0">0</div>
+            <div class="stat-sub">Active teaching assignments</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Question Bank Items</div>
+            <div class="stat-value" th:text="${authoredQuestionsCount} ?: 0">0</div>
+            <div class="stat-sub">MCQ &amp; Descriptive questions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Scheduled / Active Exams</div>
+            <div class="stat-value" th:text="${examsCount} ?: 0">0</div>
+            <div class="stat-sub">Faculty-managed examinations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Evaluations</div>
+            <div class="stat-value" th:text="${pendingEvaluationsCount} ?: 0">0</div>
+            <div class="stat-sub">Descriptive grading queue</div>
+        </div>
+    </div>
+</section>
+</html>

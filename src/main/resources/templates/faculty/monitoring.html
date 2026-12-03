@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Live Exam Monitoring', 'faculty-monitoring', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Examinations Available for Live Monitoring</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Policy</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(exams)}">
+                    <td colspan="5" class="empty-state">No examinations found for your subjects.</td>
+                </tr>
+                <tr th:each="e : ${exams}">
+                    <td th:text="${e.title}">Exam</td>
+                    <td class="mono" th:text="${e.subject.code}">CS101</td>
+                    <td><span class="badge badge-primary" th:text="${e.status}">PUBLISHED</span></td>
+                    <td th:text="${e.securityPolicy.policyName}">Policy</td>
+                    <td>
+                        <a th:href="@{/faculty/monitoring/{id}(id=${e.id})}" class="btn btn-primary btn-sm">Open Live Console</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

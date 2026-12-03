@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Question Paper Builder', 'faculty-papers', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 th:text="${paper.title}">Paper Title</h2>
+                <p style="color:var(--text-secondary);">
+                    Subject: <span class="mono" th:text="${paper.subject.code + ' - ' + paper.subject.name}">Subject</span> |
+                    Total Marks: <strong class="mono" th:text="${paper.totalMarks}">0.00</strong>
+                </p>
+            </div>
+            <div class="flex-row">
+                <span th:if="${paper.finalized}" class="badge badge-success">FINALIZED</span>
+                <form th:if="${!paper.finalized}" th:action="@{/faculty/papers/{id}/finalize(id=${paper.id})}" method="post">
+                    <button type="submit" class="btn btn-success">Finalize Paper</button>
+                </form>
+                <a th:href="@{/faculty/papers}" class="btn btn-secondary">All Papers</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Selected Questions (Ordered)</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Type</th>
+                    <th>Topic</th>
+                    <th>Prompt</th>
+                    <th>Allocated Marks</th>
+                    <th th:if="${!paper.finalized}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(paper.items)}">
+                    <td colspan="6" class="empty-state">No questions added yet. Add active questions from below.</td>
+                </tr>
+                <tr th:each="item : ${paper.items}">
+                    <td class="mono" th:text="${item.itemOrder}">1</td>
+                    <td><span class="badge badge-primary" th:text="${item.question.questionType.displayName}">Type</span></td>
+                    <td th:text="${item.question.topic}">Topic</td>
+                    <td th:text="${#strings.abbreviate(item.question.promptText, 100)}">Prompt</td>
+                    <td>
+                        <form th:if="${!paper.finalized}" th:action="@{/faculty/papers/{pid}/items/{iid}/marks(pid=${paper.id},iid=${item.id})}" method="post" class="flex-row">
+                            <input name="allocatedMarks" type="number" step="0.5" min="0.5" th:value="${item.allocatedMarks}" class="form-control" style="width:90px;">
+                            <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+                        </form>
+                        <span th:if="${paper.finalized}" class="mono" th:text="${item.allocatedMarks}">2.00</span>
+                    </td>
+                    <td th:if="${!paper.finalized}">
+                        <div class="flex-row">
+                            <form th:action="@{/faculty/papers/{pid}/items/{iid}/move(pid=${paper.id},iid=${item.id})}" method="post">
+                                <input type="hidden" name="direction" value="-1">
+                                <button type="submit" class="btn btn-secondary btn-sm">Up</button>
+                            </form>
+                            <form th:action="@{/faculty/papers/{pid}/items/{iid}/move(pid=${paper.id},iid=${item.id})}" method="post">
+                                <input type="hidden" name="direction" value="1">
+                                <button type="submit" class="btn btn-secondary btn-sm">Down</button>
+                            </form>
+                            <form th:action="@{/faculty/papers/{pid}/items/{iid}/remove(pid=${paper.id},iid=${item.id})}" method="post">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!paper.finalized}">
+        <div class="card-header"><span class="card-title">Available Active Questions for Subject</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Topic</th>
+                    <th>Prompt</th>
+                    <th>Default Marks</th>
+                    <th>Add</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="q : ${availableQuestions}">
+                    <td><span class="badge badge-neutral" th:text="${q.questionType.displayName}">Type</span></td>
+                    <td th:text="${q.topic}">Topic</td>
+                    <td th:text="${#strings.abbreviate(q.promptText, 100)}">Prompt</td>
+                    <td class="mono" th:text="${q.maxMarks}">2.00</td>
+                    <td>
+                        <form th:action="@{/faculty/papers/{pid}/add-question(pid=${paper.id})}" method="post" class="flex-row">
+                            <input type="hidden" name="questionId" th:value="${q.id}">
+                            <input type="number" step="0.5" min="0.5" name="allocatedMarks" th:value="${q.maxMarks}" class="form-control" style="width:85px;">
+                            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

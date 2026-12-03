@@ -1,0 +1,20 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  thymeleaf:
+    cache: false
+
+examsphere:
+  bootstrap:
+    admin-username: ${EXAMSPHERE_ADMIN_USERNAME:admin}
+    admin-email: ${EXAMSPHERE_ADMIN_EMAIL:admin@examsphere.edu}
+    admin-password: ${EXAMSPHERE_ADMIN_PASSWORD:Admin@ExamSphere2026}
+    admin-full-name: ${EXAMSPHERE_ADMIN_NAME:Institutional Administrator}
+    seed-demo-data: ${EXAMSPHERE_SEED_DEMO:true}
+
+logging:
+  level:
+    com.examsphere: DEBUG
+    org.springframework.security: INFO

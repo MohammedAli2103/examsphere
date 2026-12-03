@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Student Dashboard', 'student-dashboard', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 style="font-size:20px;" th:text="'Welcome, ' + ${studentUser.fullName}">Welcome, Student</h2>
+                <p style="color:var(--text-secondary);">Roll Number: <span class="mono" th:text="${rollNumber}">STU-001</span></p>
+            </div>
+            <div class="flex-row">
+                <a th:href="@{/student/exams}" class="btn btn-primary">Available Examinations</a>
+                <a th:href="@{/student/results}" class="btn btn-secondary">View Published Results</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-label">Enrolled Subjects</div>
+            <div class="stat-value" th:text="${enrolledSubjectsCount} ?: 0">0</div>
+            <div class="stat-sub">Current academic enrollments</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Available Exams</div>
+            <div class="stat-value" th:text="${availableExamsCount} ?: 0">0</div>
+            <div class="stat-sub">Published for your subjects</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed Attempts</div>
+            <div class="stat-value" th:text="${completedAttemptsCount} ?: 0">0</div>
+            <div class="stat-sub">Submitted examinations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Published Results</div>
+            <div class="stat-value" th:text="${publishedResultsCount} ?: 0">0</div>
+            <div class="stat-sub">Verified scorecards</div>
+        </div>
+    </div>
+</section>
+</html>

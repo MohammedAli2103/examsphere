@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Security Policies', 'admin-policies', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-header"><span class="card-title">Configure Examination Security Policy</span></div>
+        <div class="card-body">
+            <form th:action="@{/admin/policies}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Policy Name</label>
+                        <input name="policyName" class="form-control" required placeholder="Strict Midterm Proctoring">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Warning Threshold (Points)</label>
+                        <input name="warningThreshold" type="number" min="1" value="3" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Auto-Submit Threshold (Points)</label>
+                        <input name="autoSubmitThreshold" type="number" min="2" value="8" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Min Answer Interval (ms)</label>
+                        <input name="minAnswerIntervalMs" type="number" min="200" value="1200" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Heartbeat Interval (sec)</label>
+                        <input name="heartbeatIntervalSec" type="number" min="5" value="15" class="form-control" required>
+                    </div>
+                </div>
+                <div class="flex-row" style="margin:10px 0 16px;">
+                    <label><input type="checkbox" name="enforceFullscreen" value="true" checked> Enforce Fullscreen</label>
+                    <label><input type="checkbox" name="trackTabSwitch" value="true" checked> Track Tab Switching</label>
+                    <label><input type="checkbox" name="trackFocusLoss" value="true" checked> Track Focus Loss</label>
+                    <label><input type="checkbox" name="trackCopyPaste" value="true" checked> Track Copy/Paste</label>
+                    <label><input type="checkbox" name="trackDevToolsSignals" value="true" checked> Track DevTools Signals</label>
+                    <label><input type="checkbox" name="detectRapidAnswering" value="true" checked> Rapid Answering Check</label>
+                    <label><input type="checkbox" name="ipChangeAlert" value="true" checked> IP Change Logging</label>
+                    <label><input type="checkbox" name="institutionalDefault" value="true"> Set Institutional Default</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Policy</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Configured Security Policies</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Policy</th>
+                    <th>Warn / Auto-Submit</th>
+                    <th>Fullscreen</th>
+                    <th>Signals Monitored</th>
+                    <th>Default</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(policies)}">
+                    <td colspan="5" class="empty-state">No security policies configured yet.</td>
+                </tr>
+                <tr th:each="p : ${policies}">
+                    <td th:text="${p.policyName}">Policy</td>
+                    <td class="mono" th:text="${p.warningThreshold + ' / ' + p.autoSubmitThreshold}">3 / 8</td>
+                    <td th:text="${p.enforceFullscreen ? 'Yes' : 'No'}">Yes</td>
+                    <td th:text="${(p.trackTabSwitch ? 'Tab ' : '') + (p.trackFocusLoss ? 'Focus ' : '') + (p.trackCopyPaste ? 'Clipboard ' : '') + (p.ipChangeAlert ? 'IP' : '')}">Signals</td>
+                    <td>
+                        <span th:if="${p.institutionalDefault}" class="badge badge-success">DEFAULT</span>
+                        <span th:unless="${p.institutionalDefault}" class="badge badge-neutral">Optional</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

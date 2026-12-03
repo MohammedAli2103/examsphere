@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Exam Submissions & Publication', 'faculty-evaluations', ~{::section})}">
+<section>
+    <div class="card">
+        <div class="card-body flex-row" style="justify-content:space-between;">
+            <div>
+                <h2 th:text="${exam.title}">Exam</h2>
+                <p style="color:var(--text-secondary);">
+                    Status: <span class="badge badge-primary" th:text="${exam.status}">PUBLISHED</span> |
+                    Total Marks: <span class="mono" th:text="${exam.totalMarks}">50</span> |
+                    Passing: <span class="mono" th:text="${exam.passingMarks}">20</span>
+                </p>
+            </div>
+            <div class="flex-row">
+                <form th:if="${exam.status.name() != 'RESULTS_PUBLISHED' and exam.status.name() != 'DRAFT'}"
+                      th:action="@{/faculty/evaluations/exam/{id}/publish-results(id=${exam.id})}" method="post">
+                    <button type="submit" class="btn btn-success">Publish Results Directly</button>
+                </form>
+                <a th:href="@{/faculty/evaluations}" class="btn btn-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span class="card-title">Student Submissions</span></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Roll #</th>
+                    <th>Student</th>
+                    <th>Attempt Status</th>
+                    <th>Obtained / Max</th>
+                    <th>Evaluation</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(attempts)}">
+                    <td colspan="6" class="empty-state">No student submissions recorded yet.</td>
+                </tr>
+                <tr th:each="a : ${attempts}" th:with="res=${resultsByAttemptId[a.id]}">
+                    <td class="mono" th:text="${a.student.rollNumber}">STU-001</td>
+                    <td th:text="${a.student.user.fullName}">Name</td>
+                    <td><span class="badge badge-neutral" th:text="${a.status}">SUBMITTED</span></td>
+                    <td class="mono" th:text="${res != null ? res.totalObtainedMarks + ' / ' + res.totalMaxMarks : 'Pending'}">0 / 50</td>
+                    <td>
+                        <span th:if="${res != null and res.pendingManualEvaluation}" class="badge badge-warning">Needs Descriptive Grading</span>
+                        <span th:if="${res != null and !res.pendingManualEvaluation and res.published}" class="badge badge-success">Published</span>
+                        <span th:if="${res != null and !res.pendingManualEvaluation and !res.published}" class="badge badge-primary">Ready to Publish</span>
+                    </td>
+                    <td>
+                        <a th:if="${!a.inProgress}" th:href="@{/faculty/evaluations/attempt/{id}(id=${a.id})}" class="btn btn-secondary btn-sm">Grade / Review</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>
